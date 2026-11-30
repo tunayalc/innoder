@@ -10,6 +10,9 @@ import {
   AdayProfilScreen,
 } from '../screens/aday';
 import { createFloatingTabBar } from './FloatingTabBar';
+import { GuidedTourProvider, tourStorageKey } from '../components/GuidedTour';
+import { useAuth } from '../hooks';
+import { memberTourSteps, tourLabels } from './tourSteps';
 
 const Tab = createBottomTabNavigator<CandidateTabParamList>();
 
@@ -25,11 +28,18 @@ const renderTabBar = (props: BottomTabBarProps) => <CandidateTabBar {...props} /
 export const CandidateTabs: React.FC = () => {
   const { language } = useI18n();
   const en = language === 'en';
+  const tx = (tr: string, english: string) => (en ? english : tr);
+  const { user } = useAuth();
   // Refresh the unread badge whenever a tab gains focus.
   const [focusTick, setFocusTick] = useState(0);
   const { unread } = useUnreadMessages(focusTick);
 
   return (
+    <GuidedTourProvider
+      storageKey={user ? tourStorageKey(user.role, user.id) : undefined}
+      steps={memberTourSteps(tx)}
+      labels={tourLabels(tx)}
+    >
     <Tab.Navigator
       tabBar={renderTabBar}
       screenOptions={{ headerShown: false }}
@@ -44,5 +54,6 @@ export const CandidateTabs: React.FC = () => {
       />
       <Tab.Screen name="AdayProfil" component={AdayProfilScreen} options={{ title: en ? 'Profile' : 'Profil' }} />
     </Tab.Navigator>
+    </GuidedTourProvider>
   );
 };

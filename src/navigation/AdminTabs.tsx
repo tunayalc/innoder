@@ -7,6 +7,9 @@ import type { AdminTabParamList } from '../types';
 import { AdminHomeScreen } from '../screens/admin/AdminHomeScreen';
 import { AdminListeScreen, AdminMenuScreen, AdminPasswordRequestsScreen } from '../screens/admin';
 import { createFloatingTabBar } from './FloatingTabBar';
+import { GuidedTourProvider, tourStorageKey } from '../components/GuidedTour';
+import { useAuth } from '../hooks';
+import { adminTourSteps, tourLabels } from './tourSteps';
 
 const Tab = createBottomTabNavigator<AdminTabParamList>();
 
@@ -21,6 +24,8 @@ const renderTabBar = (props: BottomTabBarProps) => <AdminTabBar {...props} />;
 export const AdminTabs: React.FC = () => {
   const { language } = useI18n();
   const en = language === 'en';
+  const tx = (tr: string, english: string) => (en ? english : tr);
+  const { user } = useAuth();
   // Badge the approvals tab with the number of candidates awaiting a link check.
   const [pending, setPending] = useState(0);
   const refreshPending = () => {
@@ -32,6 +37,11 @@ export const AdminTabs: React.FC = () => {
   };
 
   return (
+    <GuidedTourProvider
+      storageKey={user ? tourStorageKey(user.role, user.id) : undefined}
+      steps={adminTourSteps(tx)}
+      labels={tourLabels(tx)}
+    >
     <Tab.Navigator tabBar={renderTabBar} screenOptions={{ headerShown: false }} screenListeners={{ focus: refreshPending }}>
       <Tab.Screen name="AdminHome" component={AdminHomeScreen} options={{ title: en ? 'Home' : 'Ana sayfa' }} />
       <Tab.Screen name="AdminListe" component={AdminListeScreen} options={{ title: en ? 'Applications' : 'Başvurular' }} />
@@ -42,5 +52,6 @@ export const AdminTabs: React.FC = () => {
       />
       <Tab.Screen name="AdminYonetim" component={AdminMenuScreen} options={{ title: en ? 'Manage' : 'Yönetim' }} />
     </Tab.Navigator>
+    </GuidedTourProvider>
   );
 };

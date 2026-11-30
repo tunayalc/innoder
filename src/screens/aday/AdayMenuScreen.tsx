@@ -23,6 +23,7 @@ import { useAppSelector } from '../../store/hooks';
 import { selectApplications } from '../../store/selectors';
 import type { Application, DocumentType, RootStackNavigationProp } from '../../types';
 import { documentProgress } from '../../utils/documentProgress';
+import { TourTarget } from '../../components/GuidedTour';
 import { documentSlot, itemSlot, parseSlot, slotLabel } from '../../utils/documentSlots';
 import { isEuropassCvComplete, isMotivationLetterComplete } from '../../utils/europass';
 
@@ -120,12 +121,14 @@ export const AdayMenuScreen: React.FC = () => {
               {greetingFor(new Date().getHours(), en)}, {firstName}
             </Text>
           </View>
-          <IconCircleButton
-            icon="message-text-outline"
-            label={t('nav.messaging')}
-            badge={unread || undefined}
-            onPress={openMessages}
-          />
+          <TourTarget id="member.messages">
+            <IconCircleButton
+              icon="message-text-outline"
+              label={t('nav.messaging')}
+              badge={unread || undefined}
+              onPress={openMessages}
+            />
+          </TourTarget>
         </View>
 
         {application ? (
@@ -141,6 +144,7 @@ export const AdayMenuScreen: React.FC = () => {
           </ChipRow>
         ) : null}
 
+        <TourTarget id="member.hero">
         {application ? (
           <HeroCard
             eyebrow={tx('Başvurum', 'My application')}
@@ -166,6 +170,7 @@ export const AdayMenuScreen: React.FC = () => {
             <Button label={tx('Derneğe yaz', 'Message the association')} variant="onHero" size="sm" icon="message-outline" onPress={openMessages} />
           </HeroCard>
         )}
+        </TourTarget>
 
         {application?.decisionStatus === 'rejected' ? (
           <FeatureRow icon="alert-circle-outline" tone="err" title={tx('Başvurun sonuçlandı', 'Your application was closed')} description={application.decisionReason || tx('Ayrıntılar için dernekle iletişime geçebilirsin.', 'Contact the association for details.')} onPress={openMessages} />
@@ -173,12 +178,14 @@ export const AdayMenuScreen: React.FC = () => {
 
         {active ? (
           <>
-            <SectionHeader
-              title={tx('Yapılacaklar', 'To do')}
-              subtitle={todoCount ? tx(`${todoCount} adım seni bekliyor`, `${todoCount} steps left`) : undefined}
-              actionLabel={progress.missing.length ? tx('Tümünü gör', 'View all') : undefined}
-              onAction={() => openDocuments()}
-            />
+            <TourTarget id="member.todo">
+              <SectionHeader
+                title={tx('Yapılacaklar', 'To do')}
+                subtitle={todoCount ? tx(`${todoCount} adım seni bekliyor`, `${todoCount} steps left`) : undefined}
+                actionLabel={progress.missing.length ? tx('Tümünü gör', 'View all') : undefined}
+                onAction={() => openDocuments()}
+              />
+            </TourTarget>
             {todoCount ? (
               <Carousel>
                 {progress.missing.map(type => {

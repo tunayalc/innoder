@@ -6,11 +6,13 @@ import { useThemedStyles, type AppColors } from '../../theme';
 import { useI18n } from '../../i18n';
 import { Button, Card, FeatureRow, ScreenScrollView, SectionHeader } from '../../components';
 import { useAuth } from '../../hooks';
+import { useGuidedTour } from '../../components/GuidedTour';
 
 // "Yönetim" tab: every management area plus account actions.
 export const AdminMenuScreen: React.FC = () => {
   const styles = useThemedStyles(createStyles);
   const navigation = useNavigation<RootStackNavigationProp>();
+  const tour = useGuidedTour();
   const { t, language } = useI18n();
   const en = language === 'en';
   const tx = (tr: string, english: string) => (en ? english : tr);
@@ -68,6 +70,12 @@ export const AdminMenuScreen: React.FC = () => {
         <FeatureRow icon="lock-reset" tone="info" title={tx('Şifreyi değiştir', 'Change password')} onPress={() => navigation.navigate('ChangePassword')} />
         <View style={styles.divider} />
         <FeatureRow icon="cog-outline" tone="info" title={t('common.settings')} description={tx('Tema, dil ve gizlilik', 'Theme, language and privacy')} onPress={() => navigation.navigate('Settings')} />
+        {tour ? (
+          <>
+            <View style={styles.divider} />
+            <FeatureRow icon="map-marker-path" tone="info" title={tx('Kullanım kılavuzu', 'User guide')} description={tx('Adım adım tanıtımı tekrar göster', 'Show the step-by-step tour again')} onPress={tour.start} />
+          </>
+        ) : null}
       </Card>
 
       <Button label={t('common.logout')} variant="outline" icon="logout-variant" onPress={confirmLogout} />

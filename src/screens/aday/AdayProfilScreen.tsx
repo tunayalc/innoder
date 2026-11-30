@@ -9,6 +9,7 @@ import { selectApplications } from '../../store/selectors';
 import { useThemedStyles, type AppColors } from '../../theme';
 import type { RootStackNavigationProp } from '../../types';
 import { isEuropassCvComplete, isMotivationLetterComplete } from '../../utils/europass';
+import { useGuidedTour } from '../../components/GuidedTour';
 
 const initials = (name?: string) =>
   (name || '?')
@@ -39,6 +40,7 @@ export const AdayProfilScreen: React.FC = () => {
       { text: t('common.logout'), style: 'destructive', onPress: logout },
     ]);
 
+  const tour = useGuidedTour();
   const done = en ? 'Complete' : 'Tamam';
   const todo = en ? 'To do' : 'Eksik';
 
@@ -98,6 +100,18 @@ export const AdayProfilScreen: React.FC = () => {
           description={en ? 'Theme, language, privacy and account deletion' : 'Tema, dil, gizlilik ve hesap silme'}
           onPress={() => navigation.navigate('Settings')}
         />
+        {tour ? (
+          <>
+            <View style={styles.divider} />
+            <FeatureRow
+              icon="map-marker-path"
+              tone="info"
+              title={en ? 'User guide' : 'Kullanım kılavuzu'}
+              description={en ? 'Show the step-by-step tour again' : 'Adım adım tanıtımı tekrar göster'}
+              onPress={tour.start}
+            />
+          </>
+        ) : null}
       </Card>
 
       <Button label={t('common.logout')} variant="outline" icon="logout-variant" onPress={confirmLogout} />

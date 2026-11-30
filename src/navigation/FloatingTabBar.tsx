@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-n
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useAppTheme, useThemedStyles, type AppColors } from '../theme';
+import { useGuidedTour, useTourTabNavigator } from '../components/GuidedTour';
 
 export type TabIcons = Record<string, [active: string, inactive: string]>;
 
@@ -11,6 +12,9 @@ export const createFloatingTabBar = (icons: TabIcons) => {
   const FloatingTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation, insets }) => {
     const { colors } = useAppTheme();
     const styles = useThemedStyles(createStyles);
+    // The first-run guide spotlights each tab and opens it while explaining it.
+    const tour = useGuidedTour();
+    useTourTabNavigator(name => navigation.navigate(name));
 
     return (
       <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
@@ -28,6 +32,7 @@ export const createFloatingTabBar = (icons: TabIcons) => {
             return (
               <Pressable
                 key={route.key}
+                ref={node => tour?.register(`tab:${route.name}`, node)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={badge ? `${label}, ${badge}` : label}

@@ -24,6 +24,7 @@ import { selectApplications } from '../../store/selectors';
 import { loadAdminApplications } from '../../store/thunks/applicationThunks';
 import { useThemedStyles, type AppColors } from '../../theme';
 import type { RootStackNavigationProp } from '../../types';
+import { TourTarget } from '../../components/GuidedTour';
 
 const greetingFor = (hour: number, en: boolean) =>
   hour < 12 ? (en ? 'Good morning' : 'Günaydın') : hour < 18 ? (en ? 'Good afternoon' : 'İyi günler') : en ? 'Good evening' : 'İyi akşamlar';
@@ -99,6 +100,7 @@ export const AdminHomeScreen: React.FC = () => {
         <InfoChip icon="home-import-outline" label={`${getApplicationStatusLabel('returned_home', language)} · ${byStage('returned_home')}`} />
       </ChipRow>
 
+      <TourTarget id="admin.hero">
       <HeroCard
         eyebrow={tx('Bugün', 'Today')}
         title={attention ? tx(`${attention} iş seni bekliyor`, `${attention} items need you`) : tx('Bekleyen iş yok', 'Nothing waiting')}
@@ -111,8 +113,11 @@ export const AdminHomeScreen: React.FC = () => {
         </Text>
         <Button label={tx('Başvurulara git', 'Open applications')} variant="onHero" size="sm" icon="arrow-right" onPress={() => openList()} />
       </HeroCard>
+      </TourTarget>
 
-      <SectionHeader title={tx('Öncelikli işler', 'Priorities')} />
+      <TourTarget id="admin.priorities">
+        <SectionHeader title={tx('Öncelikli işler', 'Priorities')} />
+      </TourTarget>
       <Carousel>
         <TaskCard
           icon="account-check-outline"
